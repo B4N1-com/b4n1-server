@@ -43,8 +43,9 @@ Every wrapper is thin and uses only the standard library of its language. On fir
 from b4n1_server import ServerProcess
 
 with ServerProcess(port=8600) as server:
-    print(server.url)            # http://127.0.0.1:8600
-    print(server.get("/api/items").json())
+    print(server.base_url)       # http://127.0.0.1:8600
+    with server.client() as client:
+        print(client.get("/api/items").json())
 ```
 
 ## What the server decides
