@@ -1,0 +1,47 @@
+# Star API — a complete catalog API in B4N1Lang, served by b4n1-server.
+#
+# Routes, a path capture, a JSON write, static assets under /static/ and a
+# branded 404. Compile with B4N1_HTTP_ENGINE=jewel so b4n1-server is the
+# transport (linked into the same binary; no separate server process).
+#
+#   B4N1_HTTP_ENGINE=jewel b4n1-lang compile main.bl star-api
+#   B4N1_PORT=8600 B4N1_BIND=127.0.0.1 B4N1_RUNTIME_STATIC_DIR=./static ./star-api
+
+self Home ()
+    .route("/")
+    add_header("X-T", "1")
+    .(html("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Star API</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><main><h1>Star API</h1><p>A complete JSON catalog API compiled into one binary and served by b4n1-server.</p><p>Try <a href=\"/healthz\">/healthz</a>, <a href=\"/api/status\">/api/status</a> and <a href=\"/api/items\">/api/items</a>.</p><p class=\"missing\">An unknown path answers a typed JSON 404.</p></main></body></html>"))
+
+self Health ()
+    .route("/healthz")
+    .(json({"ok": "true"}))
+
+self Status ()
+    .route("/api/status")
+    add_header("X-Served-By", "b4n1lang")
+    .(json({"service": "star-api", "engine": "b4n1-server", "routes": "7", "static": "/static/app.css", "not_found": "urn:b4n1:error:not-found"}))
+
+self Items ()
+    .route("/api/items")
+    .(json([{"id": "1", "name": "socket", "stock": "12"}, {"id": "2", "name": "router", "stock": "4"}]))
+
+self Item (id: Str "0")
+    .route("/api/items/{id}")
+    .(if id == "1" :
+        .(json({"id": "1", "name": "socket", "stock": "12"}))
+    )
+    .(if id == "2" :
+        .(json({"id": "2", "name": "router", "stock": "4"}))
+    )
+    .(json({"error": "urn:b4n1:error:not-found", "id": id}, 404))
+
+self CreateItem (name: Str "")
+    .route("/api/items", "POST")
+    .(if name == "" :
+        .(json({"error": "urn:b4n1:error:param-ausente", "field": "name"}, 400))
+    )
+    .(json({"created": name, "id": "3"}, 201))
+
+self NotFound ()
+    .route("/__404__/")
+    .(json({"error": "urn:b4n1:error:not-found"}))

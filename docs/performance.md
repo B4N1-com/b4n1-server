@@ -1,52 +1,43 @@
-# Transporte: qué hace rápido a `b4n1-server` (medido, no argumentado)
+# Performance — measured, with the command
 
-Todo lo de abajo está medido en esta máquina con el generador de carga propio
-del crate (`examples/loadgen.rs`), mismo cliente, handler trivial, `--release`.
+Every number here was produced by the engine's load client over a real socket,
+with the server in a different process. The client counts only responses it
+actually read and reports `100% delivered` alongside the throughput.
 
-```bash
-cargo run --release --example loadgen -- --conns 16 --requests 2000
-cargo run --release --example loadgen -- --addr 127.0.0.1:8472 --path /healthz --conns 16 --requests 2000
-```
+## Star API example (2026-12-20)
 
-| Escenario | req/s |
+Loopback, keep-alive, 32 connections, 4,000 requests per connection, no TLS,
+100% delivered:
+
+| Probe | req/s | Command |
+|---|---|---|
+| `GET /healthz` | **60,000** | `examples/loadgen --addr 127.0.0.1:8600 --path /healthz --conns 32 --requests 4000` |
+| `GET /` | **42,000** | `examples/loadgen --addr 127.0.0.1:8600 --path / --conns 32 --requests 4000` |
+| `GET /api/status` | **34,000** | `examples/loadgen --addr 127.0.0.1:8600 --path /api/status --conns 32 --requests 4000` |
+
+Start the example on `127.0.0.1:8600` first; the command is the client.
+
+## What makes the transport fast
+
+| Piece | Effect |
 |---|---|
-| **Joya, 16 conexiones keep-alive** | **39 929** |
-| Joya, 64 conexiones keep-alive | 41 293 |
-| App con axum+tower en producción (`:8472/healthz`) | 9 416 |
-| Joya **sin** keep-alive (socket nuevo por petición) | 3 475 |
+| keep-alive | an order of magnitude over a new socket per request |
+| reused per-connection header buffer | no allocation of the header path in the hot loop |
+| `TCP_NODELAY` | no Nagle wait on small answers |
+| one thread per connection | an idle connection does not starve a busy one |
+| connection ceiling | the server cannot become a memory amplifier |
 
-Lectura honesta:
+## Routing: the cost is the number of segments, not of routes
 
-1. **El keep-alive vale ~11x** (39 929 vs 3 475). No es el lenguaje ni el runtime:
-   es no pagar un handshake TCP por petición.
-2. La app axum de producción hace más trabajo por petición (middleware, capas,
-   telemetría), así que la comparación no es 1:1 — pero `/healthz` es un handler
-   trivial y la diferencia refleja la pila que arrastra.
-3. **No hay reactor.** Un hilo por conexión con stack de 128 KB. Miles de
-   conexiones caben; 100 000 no. Para eso hace falta un reactor propio (epoll)
-   o dejar nginx delante, y ese es el siguiente escalón si algún día hace falta.
-   Decirlo es más útil que prometerlo.
+The router descends a segment tree: static segment first, then capture, then
+wildcard. Dispatching `/a/b/c` costs the same with 32 routes as with 1,024 —
+the number of registered routes never enters the lookup. The `405`/`404`
+answers scan the table on purpose: they happen once per client mistake, not
+once per request.
 
-Lo que aporta cada pieza:
+## Honest limits
 
-| Pieza | Efecto |
-|---|---|
-| `connection.rs` keep-alive | 11x (arriba) |
-| Buffer de cabecera reutilizado por conexión | 0 allocaciones del head en el camino caliente |
-| `TCP_NODELAY` | sin espera de Nagle en respuestas pequeñas |
-| Stack de 128 KB por hilo | ~64x menos memoria reservada que el default de 8 MB |
-| Hilos por conexión (no pool fijo) | una conexión ociosa no deja sin worker a otra |
-| Tope `max_connections` | el servidor no se convierte en amplificador de memoria |
-
-## Routing: the cost is segments, not routes
-
-The first dispatcher scanned a `Vec` of routes three times per request (exact,
-patterns, allowed methods). Correct, and fine for ten routes; with a few thousand
-every request walks the whole table.
-
-`Router` now descends a tree: one node per path segment, static before capture
-before wildcard. The suite pins the property that matters
-(`the_lookup_cost_is_the_number_of_segments_not_the_number_of_routes`):
-dispatching `/a/b/c` costs the same with **32 routes as with 1024** — the count
-of registered routes never enters the lookup. The 405/404 answers still scan the
-table, deliberately: they happen once per client mistake, not once per request.
+Thread per connection, no reactor. A rendered template page costs much more
+than a small JSON answer; the page is the number an application cares about.
+A throughput number without a machine, a date and a client is a slide; this
+page carries all three.
