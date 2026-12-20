@@ -1,0 +1,138 @@
+================================================================================
+SECTION A — OWN LICENSE (B4N1 b4n1-server)
+================================================================================
+
+This software is distributed under the Business Source License 1.1
+(BUSL-1.1) in its public SDK artifacts. The source code of this private
+repository is PROPRIETARY and confidential (All Rights Reserved) and does
+NOT convert to Apache.
+
+---
+LICENSE
+---
+PROPRIETARY AND CONFIDENTIAL SOURCE CODE
+Copyright (c) 2026 Bani Montoya (B4N1). All Rights Reserved.
+
+This source code and the underlying algorithms, architectures, and intellectual property 
+are strictly proprietary and confidential. 
+
+Unauthorized copying, distribution, decompilation, public display, or modification 
+of this file and repository, via any medium, is strictly prohibited.
+
+This software is distributed under the Business Source License 1.1 (BUSL-1.1) 
+ONLY in its publicly distributed SDK artifacts (PyPI wheels, npm packages, 
+Maven artifacts, NuGet packages). The source code in this private repository 
+is NOT licensed under BUSL-1.1 and does NOT convert to Apache-2.0.
+
+For commercial licensing of the source code or SDKs, contact: b4n1@b4n1.com
+
+---
+EULA.txt (End User License Agreement)
+---
+B4N1-SERVER — END USER LICENSE AGREEMENT (SDK & COMPILED LIBRARY)
+==================================================================
+
+Version: 1.0 | Effective: 2026-12-08 | Applies to: b4n1-server 0.1.0+
+
+This End User License Agreement ("EULA") governs your use of the B4N1-SERVER
+ARTIFACTS: the packaged per-language bindings (`*.whl`, npm tarball, `*.jar`,
+`*.nupkg`, gem, composer package, Go module), and the compiled object code of
+the `b4n1-server` library that the build links into your own application.
+
+b4n1-server is a LINK-TIME component: there is no standalone executable and no
+daemon to install. Your application binary, built against this library, is
+yours; the library inside it is licensed under this EULA.
+
+The SDK wrapper source files (the thin per-language bindings) are licensed
+separately under the Business Source License 1.1 — see the `LICENSE` file and
+each registry's license metadata.
+
+1. DEFINITIONS
+   "Artifacts" means the compiled library and the packaged bindings described
+   above.
+   "SDK" means the BUSL-1.1 licensed wrapper source distributed for each language.
+   "Source" means the Rust implementation, HTTP engine, routing/ABI internals,
+   build scripts, internal tests and internal documentation of b4n1-server.
+   Source is NOT distributed under this EULA or any other license and remains
+   proprietary.
+
+2. GRANT OF LICENSE
+   Subject to your compliance with this EULA and payment of any applicable
+   subscription, B4N1 grants you a limited, non-exclusive, non-transferable,
+   revocable license to link the Artifacts into your own products and internal
+   tooling, in object form only, and to ship those products.
+
+3. RESTRICTIONS (strictly enforced)
+   a. NO REDISTRIBUTION OF SOURCE. You may not publish, disclose, sublicense
+      or otherwise make the B4N1 Rust Source available, in whole or in part,
+      modified or unmodified, by any means, including in public repositories.
+   b. NO DECOMPILATION OR REVERSE ENGINEERING. You may not decompile,
+      disassemble, deobfuscate, or otherwise reverse engineer the Artifacts
+      except to the extent such restriction is prohibited by applicable law
+      that cannot be waived.
+   c. NO REMOVAL OF NOTICES. You may not remove, alter, or obscure any
+      copyright, license, watermark, or proprietary notices in the Artifacts.
+   d. NO RESALE AS A STANDALONE PRODUCT. The Artifacts may not be resold,
+      sublicensed, or offered as a competing web server or server SDK.
+   e. NO INTERNALS DISCLOSURE AS A PRODUCT. You may build and publish
+      applications with the Artifacts, but you may not publish the library's
+      internal API, routing model or ABI as a specification, nor use it as the
+      basis of a competing server implementation.
+   f. COMPLIANCE AND AUDIT. You will cooperate with reasonable verification of
+      license status, including honoring embedded license validation.
+
+4. SUBSCRIPTION TIERS
+   The Artifacts operate under the applicable tier, validated offline against a
+   license file (`.b4n1lic`):
+     - Community: free, with attribution/watermark obligations.
+     - Pro / Corporate / Enterprise: paid tiers, no watermark, per the
+       commercial license purchased from B4N1.
+   License files are validated fully offline; no network calls are made at
+   runtime to verify entitlement.
+
+5. TERMINATION
+   This EULA terminates automatically if you breach any term. Upon
+   termination you must cease all use and destroy the Artifacts and copies.
+
+6. DISCLAIMER OF WARRANTY
+   The Artifacts are provided "AS IS", WITHOUT WARRANTY OF ANY KIND, express or
+   implied, including merchantability, fitness for a particular purpose, and
+   non-infringement. B4N1 does not warrant that the Artifacts will be
+   uninterrupted or error-free.
+
+7. LIMITATION OF LIABILITY
+   To the maximum extent permitted by law, B4N1 shall not be liable for any
+   indirect, incidental, special, consequential, or punitive damages, or for
+   any loss of profits, revenue, data, or goodwill, arising out of your use
+   of the Artifacts, regardless of the legal theory, even if advised of the
+   possibility of such damages.
+
+8. GOVERNING LAW AND SEVERABILITY
+   This EULA is governed by applicable law. If any provision is held
+   unenforceable, the remaining provisions stay in full force.
+
+9. CONTACT
+   Licensing questions: licensing@b4n1.com | https://b4n1.com
+
+B4N1 — All rights reserved. Proprietary source: private and secret.
+
+---
+Reference link
+---
+Commercial licensing, FAQ and purchase: https://b4n1.com/licensing
+================================================================================
+SECCIÓN B — DEPENDENCIAS DE TERCEROS (generado automáticamente con cargo-about)
+================================================================================
+
+Las siguientes licencias se incluyen en cumplimiento de los términos de cada
+crate MIT/Apache/BSD/ISC/Zlib/Unicode usado. Cada entrada contiene:
+  • Nombre del crate y versión
+  • Copyright original (si está disponible)
+  • Texto COMPLETO de la licencia (requisito legal: debe ir en la copia)
+
+---
+Crate: b4n1-server 0.1.0
+Licencia declarada: ?
+Copyright: (no declarado en metadata)
+
+(texto de licencia no disponible en metadata del crate)
