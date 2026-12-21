@@ -13,7 +13,7 @@
 | Ruby | `gem install b4n1server` |
 | PHP | `composer require b4n1/b4n1-server` |
 | Java | `com.b4n1:b4n1-server` |
-| C# | `dotnet add package B4n1Server` |
+| C# | `dotnet add package B4n1.Server` |
 | Go | `go get github.com/B4N1-com/b4n1-server/sdks/go` |
 
 ## التوثيق

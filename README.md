@@ -11,12 +11,9 @@
 [![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/b4n1-server.svg)](https://pypi.org/project/b4n1-server/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/b4n1-server.svg)](https://pypi.org/project/b4n1-server/)
-[![npm](https://img.shields.io/npm/v/b4n1-server.svg)](https://www.npmjs.com/package/b4n1-server)
-[![npm downloads](https://img.shields.io/npm/dm/b4n1-server.svg)](https://www.npmjs.com/package/b4n1-server)
-[![NuGet](https://img.shields.io/nuget/v/B4n1Server.svg)](https://www.nuget.org/packages/B4n1Server)
+[![NuGet](https://img.shields.io/nuget/v/B4n1.Server.svg)](https://www.nuget.org/packages/B4n1.Server)
 [![RubyGems](https://img.shields.io/gem/v/b4n1server.svg)](https://rubygems.org/gems/b4n1server)
 [![Packagist](https://img.shields.io/packagist/v/b4n1/b4n1-server.svg)](https://packagist.org/packages/b4n1/b4n1-server)
-[![Maven Central](https://img.shields.io/maven-central/v/com.b4n1/b4n1-server.svg)](https://central.sonatype.com/artifact/com.b4n1/b4n1-server)
 [![Go Reference](https://pkg.go.dev/badge/github.com/B4N1-com/b4n1-server/sdks/go.svg)](https://pkg.go.dev/github.com/B4N1-com/b4n1-server/sdks/go)
 
 > **Full manual — [docs/index.md](docs/index.md)**
@@ -32,7 +29,7 @@
 | Ruby | `gem install b4n1server` |
 | PHP | `composer require b4n1/b4n1-server` |
 | Java | `com.b4n1:b4n1-server` |
-| C# | `dotnet add package B4n1Server` |
+| C# | `dotnet add package B4n1.Server` |
 | Go | `go get github.com/B4N1-com/b4n1-server/sdks/go` |
 
 Every wrapper is thin and uses only the standard library of its language. On first use the wrapper resolves the precompiled engine for your platform, checks its SHA-256 against the published sums and caches it.
