@@ -58,7 +58,7 @@ with ServerProcess(port=8600) as server:
 ## Documentation
 
 - [Manual](docs/index.md) — what it is, the HTTP contract and how to start it.
-- [Migration guide](docs/migration.md) — every Django, FastAPI and Flask concept mapped, including what is not here.
+- [Migration guide](docs/migration.md) — the concepts of a traditional web framework mapped, including what is not here.
 - [Performance](docs/performance.md) — measured throughput with its date and command.
 - [Examples](examples/star-api/README.md) — a small catalog API and its checks.
 

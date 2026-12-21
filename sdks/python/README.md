@@ -1,8 +1,8 @@
 # b4n1-server — Python SDK
 
 Thin Python wrapper for the **b4n1-server** engine: start a web server from
-Python and talk HTTP to it. It replaces the layer Django, FastAPI and Flask
-occupy for small, dependency-free services — the engine is a precompiled
+Python and talk HTTP to it. It replaces the layer a traditional web framework
+occupies for small, dependency-free services — the engine is a precompiled
 binary, not a Python package.
 
 - **Standard library only.** No dependency is added to your project.

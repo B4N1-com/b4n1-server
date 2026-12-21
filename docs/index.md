@@ -3,8 +3,8 @@
 A web server you start from any of seven thin SDKs over one precompiled engine.
 Every function and flag named here exists, and every limit is one the engine has.
 
-Coming from Django, FastAPI or Flask? [`migration.md`](migration.md) maps the
-concerns one by one and lists what is **not** here.
+Coming from a traditional web framework? [`migration.md`](migration.md) maps
+the concerns one by one and lists what is **not** here.
 
 ## 1. Install
 
@@ -98,6 +98,6 @@ With no `--routes` the engine serves a small reference app:
   hundreds of thousands are not.
 - HTTP/1.1 keep-alive only. There is no TLS and no HTTP/2; an edge terminates
   TLS.
-- No ORM, no admin panel, no async handlers and no WebSockets.
+- No built-in data layer, no admin panel, no async handlers and no WebSockets.
 
 Measured cost and method: [`performance.md`](performance.md).

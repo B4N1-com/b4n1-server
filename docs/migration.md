@@ -1,13 +1,13 @@
 # Coming from a web framework
 
-`b4n1-server` is not "another micro-framework": it is the layer those frameworks
-occupy, shipped as one precompiled engine with thin SDKs in seven languages.
-This page maps the concerns you know to what replaces them, and says plainly
-what is **not** here.
+`b4n1-server` is not "another micro-framework": it is the layer a traditional
+web framework occupies, shipped as one precompiled engine with thin SDKs in
+seven languages. This page maps the concerns you know to what replaces them,
+and says plainly what is **not** here.
 
 ## The map
 
-| Concern | Django / FastAPI / Flask | b4n1-server |
+| Concern | A traditional web framework | b4n1-server |
 |---|---|---|
 | Route table | decorators or a URL config | data: a JSON `routes` file or an SDK dict |
 | Path capture | `/items/{id}` with a view parameter | `/items/{id}` in the route table |
@@ -15,7 +15,7 @@ what is **not** here.
 | Unknown path | `404` page or JSON | typed `404` (`urn:b4n1:error:not-found`) |
 | Status code ownership | app, but proxies rewrite | the engine, checked with `curl -D -` on its own port |
 | `HEAD` | by hand | same headers, no body |
-| Static files | `collectstatic` + a server | `--static PREFIX=DIR`: traversal refused, cache headers set |
+| Static files | a collection step plus a file server | `--static PREFIX=DIR`: traversal refused, cache headers set |
 | Refusals | partial parse or a `500` | typed errors: chunked body `501`, large header `431` |
 | Handler crash | worker may die | typed `500`, the process keeps serving |
 | Delivery | framework + server + supervisor + proxy | one precompiled engine + a thin SDK |
@@ -31,7 +31,7 @@ what is **not** here.
 
 | Need | Where it lives |
 |---|---|
-| ORM, migrations, admin | **not here.** Persistence is a separate engine; an admin UI is your application |
+| Data model, migrations, admin | **not here.** Persistence is a separate engine; an admin UI is your application |
 | Authentication and users | your application or another B4N1 engine; this server carries the HTTP layer |
 | TLS, HTTP/2 | an edge terminates TLS. The engine decides everything else about the response |
 | Async handlers, WebSockets | not supported on purpose: thread per connection, no reactor |
