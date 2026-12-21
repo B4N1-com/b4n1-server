@@ -1,0 +1,20 @@
+{
+    "name": "b4n1/b4n1-server",
+    "version": "0.1.0",
+    "description": "b4n1-server SDK for PHP - HTTP client and process control for an application served by b4n1-server",
+    "type": "library",
+    "license": "BUSL-1.1",
+    "require": {
+        "php": ">=8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "B4n1\\Server\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php test/run.php"
+    },
+    "keywords": ["server", "http", "client", "sovereign", "b4n1"],
+    "homepage": "https://b4n1.com"
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Its own project on purpose: a Program.cs next to the package's .csproj
+         gets globbed into the library that ships to the registry. No test
+         framework package either: the suite is a console harness, so it runs
+         offline with zero NuGet dependencies. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>B4n1.Server.Tests</AssemblyName>
+    <RootNamespace>B4n1.Server.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../B4n1.Server.csproj" />
+  </ItemGroup>
+
+</Project>
