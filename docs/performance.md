@@ -4,18 +4,18 @@ Every number here was produced by the engine's load client over a real socket,
 with the server in a different process. The client counts only responses it
 actually read and reports `100% delivered` alongside the throughput.
 
-## Star API example (2026-12-20)
+## Star API example (2026-12-20, 4-core laptop)
 
-Loopback, keep-alive, 32 connections, 4,000 requests per connection, no TLS,
-100% delivered:
+Measured with `bash examples/star-api/verify.sh`. Loopback, keep-alive, 32
+connections, 4,000 requests per connection, no TLS, 100% delivered:
 
-| Probe | req/s | Command |
+| Probe | req/s | verify.sh probe |
 |---|---|---|
-| `GET /healthz` | **60,000** | `examples/loadgen --addr 127.0.0.1:8600 --path /healthz --conns 32 --requests 4000` |
-| `GET /` | **42,000** | `examples/loadgen --addr 127.0.0.1:8600 --path / --conns 32 --requests 4000` |
-| `GET /api/status` | **34,000** | `examples/loadgen --addr 127.0.0.1:8600 --path /api/status --conns 32 --requests 4000` |
+| `GET /healthz` | **60,000** | `loadgen --path /healthz --conns 32 --requests 4000` |
+| `GET /` | **42,000** | `loadgen --path / --conns 32 --requests 4000` |
+| `GET /api/status` | **34,000** | `loadgen --path /api/status --conns 32 --requests 4000` |
 
-Start the example on `127.0.0.1:8600` first; the command is the client.
+`verify.sh` starts the example on a free loopback port and runs the three probes; the `loadgen` line is the same client call.
 
 ## What makes the transport fast
 

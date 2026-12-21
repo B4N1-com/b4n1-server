@@ -190,11 +190,11 @@ echo "== 5. measured throughput (b4n1-server loadgen)"
 if [ -x "$LOADGEN" ]; then
     for probe in "/healthz:healthz" "/:page" "/api/status:api"; do
         path="${probe%%:*}"; name="${probe##*:}"
-        out="$("$LOADGEN" --addr "127.0.0.1:$PORT" --path "$path" --conns 8 --requests 1000 2>&1)"
+        out="$("$LOADGEN" --addr "127.0.0.1:$PORT" --path "$path" --conns 32 --requests 4000 2>&1)"
         rps="$(printf '%s\n' "$out" | awk '/throughput/{print $3}')"
         p95="$(printf '%s\n' "$out" | awk '/p95 latency/{print $4}')"
         delivered="$(printf '%s\n' "$out" | awk '/answered/{print $3}')"
-        echo "METRIC probe=$name path=$path conns=8 requests=1000 rps=$rps p95_ms=$p95 delivered=$delivered"
+        echo "METRIC probe=$name path=$path conns=32 requests=4000 rps=$rps p95_ms=$p95 delivered=$delivered"
     done
 else
     bad "loadgen missing at $LOADGEN — cannot measure throughput"
