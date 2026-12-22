@@ -17,7 +17,7 @@ final class ResolveError extends \RuntimeException
  */
 final class Resolver
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.1.1';
     public const BIN_ENV = 'B4N1_SERVER_BIN';
     public const CACHE_ENV = 'B4N1_SERVER_CACHE_DIR';
     public const BASE_ENV = 'B4N1_SERVER_RELEASE_BASE_URL';

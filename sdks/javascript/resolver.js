@@ -20,7 +20,7 @@ const https = require("node:https");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const BIN_ENV = "B4N1_SERVER_BIN";
 const CACHE_ENV = "B4N1_SERVER_CACHE_DIR";
 const BASE_ENV = "B4N1_SERVER_RELEASE_BASE_URL";

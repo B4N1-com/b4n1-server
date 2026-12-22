@@ -1,6 +1,6 @@
 {
   "name": "b4n1-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "b4n1-server SDK for Node.js - HTTP client and process control for an application served by b4n1-server",
   "license": "BUSL-1.1",
   "main": "index.js",

@@ -7,7 +7,7 @@
 package server
 
 // Version is the SDK version. `sdk bump` rewrites it with the crate version.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // UserAgent identifies this wrapper on every request it sends.
 const UserAgent = "b4n1-server-go/" + Version

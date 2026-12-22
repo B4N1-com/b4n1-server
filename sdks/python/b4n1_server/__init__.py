@@ -9,7 +9,7 @@ from .client import Client, Response, ServerError
 from .process import ServerProcess
 from ._resolve import ResolveError, resolve as resolve_binary
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "Client",
     "Response",

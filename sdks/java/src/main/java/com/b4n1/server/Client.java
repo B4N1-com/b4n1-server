@@ -82,7 +82,7 @@ public final class Client {
 
     private Map<String, String> headers(String method, byte[] body, Map<String, String> extra) {
         Map<String, String> sent = new LinkedHashMap<>();
-        sent.put("User-Agent", "b4n1-server-java/0.1.0");
+        sent.put("User-Agent", "b4n1-server-java/0.1.1");
         if (token != null) {
             sent.put("Authorization", "Bearer " + token);
         }

@@ -4,7 +4,7 @@ namespace B4n1.Server
     public static class SdkInfo
     {
         /// <summary>The SDK version. `sdk bump` rewrites it with the crate version.</summary>
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         public const string UserAgent = "b4n1-server-cs/" + Version;
     }

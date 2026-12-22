@@ -29,7 +29,7 @@ import java.util.Map;
  */
 public final class Resolver {
     /** The SDK version. `sdk bump` rewrites it with the crate version. */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
     public static final String BIN_ENV = "B4N1_SERVER_BIN";
     public static final String CACHE_ENV = "B4N1_SERVER_CACHE_DIR";
     public static final String BASE_ENV = "B4N1_SERVER_RELEASE_BASE_URL";

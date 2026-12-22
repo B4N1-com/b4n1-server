@@ -27,11 +27,11 @@ sys.path.insert(0, os.path.dirname(HERE))
 from b4n1_server import ServerProcess, _resolve  # noqa: E402
 from b4n1_server._resolve import ResolveError, asset_name, parse_sums, resolve  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DEAD = "http://127.0.0.1:1"
 FAKE_ENGINE = """#!/bin/sh
 echo "engine $*" >> "$B4N1_FIXTURE_MARKER"
-echo "b4n1-server 0.1.0"
+echo "b4n1-server 0.1.1"
 """
 
 

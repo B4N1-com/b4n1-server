@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "b4n1-server"
-version = "0.1.0"
+version = "0.1.1"
 description = "Thin Python wrapper for the b4n1-server engine: release-asset resolver, process control and HTTP client, stdlib only."
 requires-python = ">=3.7"
 readme = "README.md"

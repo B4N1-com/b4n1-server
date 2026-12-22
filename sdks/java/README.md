@@ -19,7 +19,7 @@ Requires **Java 11** or newer.
 <dependency>
   <groupId>com.b4n1</groupId>
   <artifactId>b4n1-server</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 

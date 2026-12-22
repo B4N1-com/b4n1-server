@@ -75,7 +75,7 @@ class Client:
             path = "/" + path
         if isinstance(body, str):
             body = body.encode("utf-8")
-        sent = {"User-Agent": "b4n1-server-python/0.1.0"}
+        sent = {"User-Agent": "b4n1-server-python/0.1.1"}
         if self.token:
             sent["Authorization"] = "Bearer " + self.token
         if body is not None:

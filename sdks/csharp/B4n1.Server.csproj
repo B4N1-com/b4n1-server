@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>B4n1.Server</RootNamespace>
     <AssemblyName>B4n1.Server</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <PackageId>B4n1.Server</PackageId>
     <Authors>B4N1</Authors>
     <Description>b4n1-server SDK: HTTP client and process control for an application served by b4n1-server. Zero dependencies.</Description>

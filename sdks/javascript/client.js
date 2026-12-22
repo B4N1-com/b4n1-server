@@ -66,7 +66,7 @@ class Client {
 
   request(method, path, body, headers) {
     const target = new URL(this.baseUrl + (path.startsWith("/") ? path : "/" + path));
-    const sent = Object.assign({ "User-Agent": "b4n1-server-node/0.1.0" }, headers || {});
+    const sent = Object.assign({ "User-Agent": "b4n1-server-node/0.1.1" }, headers || {});
     if (this.token) sent.Authorization = "Bearer " + this.token;
     let payload = null;
     if (body !== undefined && body !== null) {

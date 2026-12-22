@@ -46,7 +46,7 @@ final class Client
             $path = '/' . $path;
         }
         $method = strtoupper($method);
-        $sent = ['User-Agent' => 'b4n1-server-php/0.1.0'];
+        $sent = ['User-Agent' => 'b4n1-server-php/0.1.1'];
         if ($this->token !== null) {
             $sent['Authorization'] = 'Bearer ' . $this->token;
         }
