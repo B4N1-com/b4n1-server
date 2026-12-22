@@ -41,7 +41,7 @@ error tipado si no es JSON). Y la respuesta admite `status`, `headers` y
 
 ## Los siete lenguajes, el mismo contrato
 
-Cada SDK trae su `HandlerApp` con la misma semántica y su suite de contrato:
+Cada SDK trae su `HandlerApp` con la misma semántica y su suite de contrato (58 tests en total: 17 python · 7 node · 8 php · 4 go · 7 ruby · 8 java · 7 cs):
 un handler que revienta es un 500 (no un servidor muerto), una ruta
 desconocida es 404, y un `text`+`json` a la vez se rechaza con nombre. Los
 detalles por lenguaje están en el README del producto.
