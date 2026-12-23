@@ -51,7 +51,7 @@ each registry's license metadata.
    "Artifacts" means the compiled library and the packaged bindings described
    above.
    "SDK" means the BUSL-1.1 licensed wrapper source distributed for each language.
-   "Source" means the Rust implementation, HTTP engine, routing/ABI internals,
+   "Source" means the engine implementation, HTTP engine, routing/ABI internals,
    build scripts, internal tests and internal documentation of b4n1-server.
    Source is NOT distributed under this EULA or any other license and remains
    proprietary.
@@ -64,7 +64,7 @@ each registry's license metadata.
 
 3. RESTRICTIONS (strictly enforced)
    a. NO REDISTRIBUTION OF SOURCE. You may not publish, disclose, sublicense
-      or otherwise make the B4N1 Rust Source available, in whole or in part,
+      or otherwise make the B4N1 proprietary source available, in whole or in part,
       modified or unmodified, by any means, including in public repositories.
    b. NO DECOMPILATION OR REVERSE ENGINEERING. You may not decompile,
       disassemble, deobfuscate, or otherwise reverse engineer the Artifacts
@@ -121,18 +121,9 @@ Reference link
 ---
 Commercial licensing, FAQ and purchase: https://b4n1.com/licensing
 ================================================================================
-SECCIÓN B — DEPENDENCIAS DE TERCEROS (generado automáticamente con cargo-about)
+SECTION B — THIRD-PARTY DEPENDENCIES
 ================================================================================
 
-Las siguientes licencias se incluyen en cumplimiento de los términos de cada
-crate MIT/Apache/BSD/ISC/Zlib/Unicode usado. Cada entrada contiene:
-  • Nombre del crate y versión
-  • Copyright original (si está disponible)
-  • Texto COMPLETO de la licencia (requisito legal: debe ir en la copia)
-
----
-Crate: b4n1-server 0.1.0
-Licencia declarada: ?
-Copyright: (no declarado en metadata)
-
-(texto de licencia no disponible en metadata del crate)
+This product has no third-party dependencies.
+All code is original work; third-party license texts are therefore
+not applicable.
