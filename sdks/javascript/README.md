@@ -42,6 +42,20 @@ try {
 race. If the process exits early you get `urn:b4n1:error:server-exited` with the
 last lines it printed — never a timeout that hides the real reason.
 
+## Handler mode
+
+```js
+const { HandlerApp } = require("b4n1-server");
+
+new HandlerApp({
+  "/healthz": (req) => ({ json: { ok: true } }),
+  "/topic/{id}": (req) => ({ text: "topic " + req.params.id }),
+}).run(8600);
+```
+
+`req` carries `method`, `path`, `query`, `headers`, `body` and `json()`; the
+handler answers `{ status, text | json, headers, redirect }`.
+
 ## Test
 
 ```bash

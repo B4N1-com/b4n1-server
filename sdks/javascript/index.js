@@ -10,6 +10,7 @@
 
 const { Client, Response, ServerError } = require("./client.js");
 const { ServerProcess } = require("./process.js");
+const { HandlerApp } = require("./handler.js");
 const resolver = require("./resolver.js");
 
 const VERSION = resolver.VERSION;
@@ -19,6 +20,7 @@ module.exports = {
   Response,
   ServerError,
   ServerProcess,
+  HandlerApp,
   VERSION,
   resolveBinary: resolver.resolve,
   ResolveError: resolver.ResolveError,

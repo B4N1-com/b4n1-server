@@ -6,10 +6,11 @@ SHA-256), started with `ServerProcess`, and queried with `Client`.
 """
 
 from .client import Client, Response, ServerError
+from .handler import HandlerApp
 from .process import ServerProcess
 from ._resolve import ResolveError, resolve as resolve_binary
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = [
     "Client",
     "Response",
