@@ -10,8 +10,9 @@ ruby, java, cs): una petición tipada entra, un mapa con `status`/`text` o
 
 ```bash
 pip install b4n1-server
-# npm install b4n1-server · dotnet add package B4n1Server ·
-# gem install b4n1-server · ver el README del producto para cada registro
+# dotnet add package B4n1.Server · gem install b4n1server ·
+# composer require b4n1/b4n1-server · go get github.com/B4N1-com/b4n1-server/sdks/go
+# npm y Maven Central aún no publican b4n1-server (ver el README)
 ```
 
 ## Una app mínima sirviendo una página
