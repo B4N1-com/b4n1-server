@@ -13,11 +13,11 @@ final class ResolveError extends \RuntimeException
 
 /**
  * Locate the `b4n1-server` engine without embedding it (§10m):
- * `B4N1_SERVER_BIN` -> verified cache -> release asset + SHA256SUMS.
+ * `B4N1_SERVER_BIN` -> verified cache -> release asset (embedded SHA-256).
  */
 final class Resolver
 {
-    public const VERSION = '0.1.2';
+    public const VERSION = '0.1.3';
     public const BIN_ENV = 'B4N1_SERVER_BIN';
     public const CACHE_ENV = 'B4N1_SERVER_CACHE_DIR';
     public const BASE_ENV = 'B4N1_SERVER_RELEASE_BASE_URL';
@@ -29,6 +29,23 @@ final class Resolver
         'macos-x64', 'macos-arm64',
         'windows-amd64', 'windows-ia32',
     ];
+
+    private const CHECKSUMS = [
+        '0.1.3' => [
+            'linux-amd64' => '3a727c2937482b1822431498d274ae3132788fca6096ae9457b2c96f41c82d11',
+            'linux-arm64' => '527a00cd87b76fe811b16597ff7bdccc157ac84606cc1f7f99771c13e4f17fcd',
+            'linux-ia32' => '25192bc79891601f1623a9b2f3a4bd6aa4d6456e4814859b614d5107e80b1c87',
+            'macos-x64' => '92f06e6eff62a3021d7406b7dc191f0ee29a727275a4f15109570e85ee17fe54',
+            'macos-arm64' => '850daca45aad8866ec1c13a8c2e5333859aea19fb87c8c51485d45b54da76d42',
+            'windows-amd64' => 'c4d237ea77b1cdb60af900bf86cb3b5ba4ace4bfdc42b290d8dd6e3496c90b27',
+            'windows-ia32' => 'b323be70f7e867fe54981ab6b1531510b944f6db0cd8d4b03bdcee707957af2d',
+        ],
+    ];
+
+    private static function embeddedSha256(string $version, string $plat): ?string
+    {
+        return self::CHECKSUMS[$version][$plat] ?? null;
+    }
 
     public static function platformKey(): ?string
     {
@@ -89,20 +106,6 @@ final class Resolver
         return strtolower($digest);
     }
 
-    /** @return array<string,string> */
-    public static function parseSums(string $text): array
-    {
-        $out = [];
-        foreach (preg_split('/\r?\n/', $text) ?: [] as $line) {
-            $parts = preg_split('/\s+/', trim($line));
-            if ($parts === false || count($parts) !== 2) {
-                continue;
-            }
-            $out[ltrim($parts[1], '*')] = strtolower($parts[0]);
-        }
-        return $out;
-    }
-
     private static function expandHome(string $value): string
     {
         if (strpos($value, '~') === 0) {
@@ -142,8 +145,8 @@ final class Resolver
     {
         $shown = $plat ?? '<unsupported platform>';
         $dir = self::cacheRoot() . '/b4n1/' . self::CRATE . '/' . $version . '/' . $shown;
-        return 'download ' . $asset . ' and SHA256SUMS from v' . $version
-            . ' (' . self::DEFAULT_BASE . '/v' . $version . '/), put them in ' . $dir
+        return 'download ' . $asset . ' from v' . $version
+            . ' (' . self::DEFAULT_BASE . '/v' . $version . '/), put it in ' . $dir
             . ' or set ' . self::BIN_ENV . ' to the binary path';
     }
 
@@ -172,12 +175,17 @@ final class Resolver
         $asset = self::assetName($plat);
         $dir = self::cacheRoot() . '/b4n1/' . self::CRATE . '/' . $version . '/' . $plat;
         $binary = $dir . '/' . $asset;
-        $sumsFile = $dir . '/SHA256SUMS';
+        $expected = self::embeddedSha256($version, $plat);
+        if ($expected === null) {
+            throw new ResolveError(
+                'server-checksum-missing: no embedded SHA-256 for ' . $asset
+                . ' (v' . $version . ', ' . $plat . '). ' . self::instructions($plat, $version, $asset)
+            );
+        }
 
-        if (is_file($binary) && is_file($sumsFile)) {
-            $sums = self::parseSums((string) file_get_contents($sumsFile));
-            $expected = $sums[$asset] ?? null;
-            if ($expected !== null && self::sha256Of($binary) === $expected) {
+        if (is_file($binary)) {
+            if (self::sha256Of($binary) === $expected) {
+                @chmod($binary, 0755);
                 return $binary;
             }
             @unlink($binary);
@@ -191,32 +199,19 @@ final class Resolver
         }
 
         $tmpBin = $dir . '/.' . $asset . '.part';
-        $tmpSums = $dir . '/.SHA256SUMS.part';
         try {
-            self::download($tag . '/SHA256SUMS', $tmpSums);
             self::download($tag . '/' . $asset, $tmpBin);
         } catch (\Throwable $exc) {
             @unlink($tmpBin);
-            @unlink($tmpSums);
             throw new ResolveError(
                 'server-download-failed: cannot download ' . $asset . ' from ' . $tag
                 . ' (no network or the release does not exist yet). ' . $hint
             );
         }
 
-        $expected = self::parseSums((string) file_get_contents($tmpSums))[$asset] ?? null;
-        if ($expected === null) {
-            @unlink($tmpBin);
-            @unlink($tmpSums);
-            throw new ResolveError(
-                'server-checksum-missing: SHA256SUMS of v' . $version
-                . ' does not list ' . $asset . '. ' . $hint
-            );
-        }
         $got = self::sha256Of($tmpBin);
         if ($got !== $expected) {
             @unlink($tmpBin);
-            @unlink($tmpSums);
             throw new ResolveError(
                 'server-checksum-mismatch: ' . $asset . ' expected ' . $expected
                 . ' and got ' . $got . '; it is NOT executed (download it again from the official release)'
@@ -224,7 +219,6 @@ final class Resolver
         }
 
         @chmod($tmpBin, 0755);
-        @rename($tmpSums, $sumsFile);
         @rename($tmpBin, $binary);
         return $binary;
     }

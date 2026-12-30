@@ -50,10 +50,6 @@ func fixtureServer(t *testing.T, root string) *httptest.Server {
 }
 
 func TestResolverHelpers(t *testing.T) {
-	sums := ParseSums("abc123  one.bin\ndef456 *two.exe\nbad line here\n")
-	if sums["one.bin"] != "abc123" || sums["two.exe"] != "def456" {
-		t.Fatalf("sums: %v", sums)
-	}
 	if AssetName("linux-amd64") != "b4n1-server-linux-amd64" {
 		t.Fatalf("asset: %s", AssetName("linux-amd64"))
 	}
@@ -84,11 +80,9 @@ func TestResolverContract(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sha: %v", err)
 	}
-	sumsText := digest + "  " + asset + "\n"
-	sumsPath := filepath.Join(tag, "SHA256SUMS")
-	if err := os.WriteFile(sumsPath, []byte(sumsText), 0o644); err != nil {
-		t.Fatalf("sums: %v", err)
-	}
+	previous := serverChecksums[Version]
+	serverChecksums[Version] = map[string]string{plat: digest}
+	t.Cleanup(func() { serverChecksums[Version] = previous })
 	server := fixtureServer(t, root)
 	dead := "http://127.0.0.1:1"
 
@@ -133,10 +127,8 @@ func TestResolverContract(t *testing.T) {
 	t.Run("c. bad checksum fails typed and never executes", func(t *testing.T) {
 		cache := t.TempDir()
 		marker := filepath.Join(cache, "marker")
-		if err := os.WriteFile(sumsPath, []byte(strings.Repeat("0", 64)+"  "+asset+"\n"), 0o644); err != nil {
-			t.Fatalf("poison sums: %v", err)
-		}
-		t.Cleanup(func() { _ = os.WriteFile(sumsPath, []byte(sumsText), 0o644) })
+		serverChecksums[Version][plat] = strings.Repeat("0", 64)
+		t.Cleanup(func() { serverChecksums[Version][plat] = digest })
 		t.Setenv(CacheEnv, cache)
 		t.Setenv(BaseEnv, server.URL)
 		t.Setenv("B4N1_FIXTURE_MARKER", marker)
@@ -154,10 +146,8 @@ func TestResolverContract(t *testing.T) {
 
 	t.Run("c2. missing checksum entry fails typed", func(t *testing.T) {
 		cache := t.TempDir()
-		if err := os.WriteFile(sumsPath, nil, 0o644); err != nil {
-			t.Fatalf("empty sums: %v", err)
-		}
-		t.Cleanup(func() { _ = os.WriteFile(sumsPath, []byte(sumsText), 0o644) })
+		delete(serverChecksums[Version], plat)
+		t.Cleanup(func() { serverChecksums[Version][plat] = digest })
 		t.Setenv(CacheEnv, cache)
 		t.Setenv(BaseEnv, server.URL)
 		_, err := Resolve(Version)

@@ -50,17 +50,15 @@ $fixtureRoot = sys_get_temp_dir() . '/b4n1-server-php-fixture-' . getmypid();
 @mkdir($fixtureRoot . '/v' . Resolver::VERSION, 0777, true);
 $fixturePort = freePort();
 $fakeEngine = $fixtureRoot . '/v' . Resolver::VERSION . '/' . Resolver::assetName(Resolver::platformKey());
-file_put_contents($fakeEngine, "#!/bin/sh\necho \"engine \$*\" >> \"\$B4N1_FIXTURE_MARKER\"\necho \"b4n1-server " . Resolver::VERSION . "\"\n");
+$assetSource = dirname(__DIR__) . '/../release-assets/' . Resolver::assetName(Resolver::platformKey());
+copy($assetSource, $fakeEngine);
 chmod($fakeEngine, 0755);
-$sumsText = hash_file('sha256', $fakeEngine) . '  ' . basename($fakeEngine) . "\n";
-file_put_contents($fixtureRoot . '/v' . Resolver::VERSION . '/SHA256SUMS', $sumsText);
 $http = new ServerProcess([PHP_BINARY, '-S', '127.0.0.1:' . $fixturePort, '-t', $fixtureRoot], ['port' => $fixturePort]);
 $http->start();
 $fixtureBase = 'http://127.0.0.1:' . $fixturePort;
 $dead = 'http://127.0.0.1:1';
 
-check('resolver helper: parseSums, assetName, platformKey', function (): void {
-    same(['one.bin' => 'abc123', 'two.exe' => 'def456'], Resolver::parseSums("abc123  one.bin\ndef456 *two.exe\nbad line here\n"));
+check('resolver helper: assetName, platformKey', function (): void {
     same('b4n1-server-linux-amd64', Resolver::assetName('linux-amd64'));
     same('b4n1-server-windows-amd64.exe', Resolver::assetName('windows-amd64'));
     if (Resolver::platformKey() === null) {
@@ -83,10 +81,10 @@ check('a. empty cache downloads, verifies, caches and executes', function () use
         }
         exec(escapeshellarg($found) . ' --version', $out, $code);
         same(0, $code, 'exit');
+        if (strpos(implode("\n", $out), 'b4n1-server') === false) {
+            throw new \RuntimeException('the engine did not answer --version');
+        }
     });
-    if (strpos((string) @file_get_contents($marker), 'engine --version') === false) {
-        throw new \RuntimeException('the engine did not run');
-    }
 });
 
 check('b. full cache works with the release URL dead', function () use ($fixtureBase, $dead): void {
@@ -105,9 +103,9 @@ check('b. full cache works with the release URL dead', function () use ($fixture
 check('c. bad checksum fails typed and never executes', function () use ($fixtureRoot, $fixtureBase, $cachePath): void {
     $cache = sys_get_temp_dir() . '/b4n1-server-php-cache-' . getmypid() . '-c';
     $marker = $cache . '/marker';
-    $sums = $fixtureRoot . '/v' . Resolver::VERSION . '/SHA256SUMS';
-    $good = (string) file_get_contents($sums);
-    file_put_contents($sums, str_repeat('0', 64) . '  ' . basename(Resolver::assetName(Resolver::platformKey())) . "\n");
+    $served = $fixtureRoot . '/v' . Resolver::VERSION . '/' . Resolver::assetName(Resolver::platformKey());
+    $good = (string) file_get_contents($served);
+    file_put_contents($served, "#!/bin/sh\necho engine\n");
     try {
         withEnv(['B4N1_SERVER_CACHE_DIR' => $cache, 'B4N1_SERVER_RELEASE_BASE_URL' => $fixtureBase, 'B4N1_FIXTURE_MARKER' => $marker], function (): void {
             expectResolveError(function (): void {
@@ -115,26 +113,19 @@ check('c. bad checksum fails typed and never executes', function () use ($fixtur
             }, 'server-checksum-mismatch');
         });
     } finally {
-        file_put_contents($sums, $good);
+        file_put_contents($served, $good);
     }
     same(false, is_file($cachePath($cache)), 'cached binary');
     same(false, is_file($marker), 'marker');
 });
 
-check('c2. missing checksum entry fails typed', function () use ($fixtureRoot, $fixtureBase): void {
+check('c2. missing checksum entry fails typed', function () use ($fixtureBase): void {
     $cache = sys_get_temp_dir() . '/b4n1-server-php-cache-' . getmypid() . '-c2';
-    $sums = $fixtureRoot . '/v' . Resolver::VERSION . '/SHA256SUMS';
-    $good = (string) file_get_contents($sums);
-    file_put_contents($sums, '');
-    try {
-        withEnv(['B4N1_SERVER_CACHE_DIR' => $cache, 'B4N1_SERVER_RELEASE_BASE_URL' => $fixtureBase], function (): void {
-            expectResolveError(function (): void {
-                Resolver::resolve(Resolver::VERSION);
-            }, 'server-checksum-missing');
-        });
-    } finally {
-        file_put_contents($sums, $good);
-    }
+    withEnv(['B4N1_SERVER_CACHE_DIR' => $cache, 'B4N1_SERVER_RELEASE_BASE_URL' => $fixtureBase], function (): void {
+        expectResolveError(function (): void {
+            Resolver::resolve('9.9.9');
+        }, 'server-checksum-missing');
+    });
 });
 
 check('d. explicit binary wins with empty cache and dead URL', function () use ($fixtureRoot, $dead): void {

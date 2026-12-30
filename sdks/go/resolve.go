@@ -36,6 +36,18 @@ var Published = []string{
 	"windows-amd64", "windows-ia32",
 }
 
+var serverChecksums = map[string]map[string]string{
+	"0.1.2": {
+		"linux-amd64":   "3a727c2937482b1822431498d274ae3132788fca6096ae9457b2c96f41c82d11",
+		"linux-arm64":   "527a00cd87b76fe811b16597ff7bdccc157ac84606cc1f7f99771c13e4f17fcd",
+		"linux-ia32":    "25192bc79891601f1623a9b2f3a4bd6aa4d6456e4814859b614d5107e80b1c87",
+		"macos-x64":     "92f06e6eff62a3021d7406b7dc191f0ee29a727275a4f15109570e85ee17fe54",
+		"macos-arm64":   "850daca45aad8866ec1c13a8c2e5333859aea19fb87c8c51485d45b54da76d42",
+		"windows-amd64": "c4d237ea77b1cdb60af900bf86cb3b5ba4ace4bfdc42b290d8dd6e3496c90b27",
+		"windows-ia32":  "b323be70f7e867fe54981ab6b1531510b944f6db0cd8d4b03bdcee707957af2d",
+	},
+}
+
 // ResolveError is a typed resolution failure (the message prefix is the code).
 type ResolveError struct{ Message string }
 
@@ -133,26 +145,13 @@ func SHA256Of(path string) (string, error) {
 	return hex.EncodeToString(hash.Sum(nil)), nil
 }
 
-// ParseSums reads sha256sum format into {name: hex}.
-func ParseSums(text string) map[string]string {
-	out := map[string]string{}
-	for _, line := range strings.Split(text, "\n") {
-		parts := strings.Fields(strings.TrimSpace(line))
-		if len(parts) != 2 {
-			continue
-		}
-		out[strings.TrimPrefix(parts[1], "*")] = strings.ToLower(parts[0])
-	}
-	return out
-}
-
 func instructions(plat, version, asset string, lookup func(string) string) string {
 	shown := plat
 	if shown == "" {
 		shown = "<unsupported platform>"
 	}
 	dir := filepath.Join(CacheRootFrom(lookup), "b4n1", crateName, version, shown)
-	return fmt.Sprintf("download %s and SHA256SUMS from v%s (%s/v%s/), put them in %s or set %s to the binary path",
+	return fmt.Sprintf("download %s from v%s (%s/v%s/), put it in %s or set %s to the binary path",
 		asset, version, DefaultBase, version, dir, BinEnv)
 }
 
@@ -201,14 +200,14 @@ func ResolveWith(version string, lookup func(string) string) (string, error) {
 	asset := AssetName(plat)
 	dir := filepath.Join(CacheRootFrom(lookup), "b4n1", crateName, version, plat)
 	binary := filepath.Join(dir, asset)
-	sumsFile := filepath.Join(dir, "SHA256SUMS")
+	expected, ok := serverChecksums[version][plat]
+	if !ok {
+		return "", resolveError("server-checksum-missing", fmt.Sprintf(
+			"no embedded SHA-256 for %s (v%s, %s). %s", asset, version, plat, instructions(plat, version, asset, lookup)))
+	}
 	if _, err := os.Stat(binary); err == nil {
-		if raw, err := os.ReadFile(sumsFile); err == nil {
-			if expected := ParseSums(string(raw))[asset]; expected != "" {
-				if got, err := SHA256Of(binary); err == nil && got == expected {
-					return binary, nil
-				}
-			}
+		if got, err := SHA256Of(binary); err == nil && got == expected {
+			return binary, nil
 		}
 		_ = os.Remove(binary)
 	}
@@ -222,39 +221,18 @@ func ResolveWith(version string, lookup func(string) string) (string, error) {
 		return "", resolveError("server-download-failed", fmt.Sprintf("cannot create cache %s: %v. %s", dir, err, hint))
 	}
 	tmpBin := filepath.Join(dir, "."+asset+".part")
-	tmpSums := filepath.Join(dir, ".SHA256SUMS.part")
-	if err := downloadFile(tag+"/SHA256SUMS", tmpSums); err != nil {
-		return "", resolveError("server-download-failed", fmt.Sprintf("cannot download %s from %s (no network or the release does not exist yet). %s", asset, tag, hint))
-	}
 	if err := downloadFile(tag+"/"+asset, tmpBin); err != nil {
 		_ = os.Remove(tmpBin)
-		_ = os.Remove(tmpSums)
 		return "", resolveError("server-download-failed", fmt.Sprintf("cannot download %s from %s (no network or the release does not exist yet). %s", asset, tag, hint))
-	}
-	raw, err := os.ReadFile(tmpSums)
-	if err != nil {
-		_ = os.Remove(tmpBin)
-		_ = os.Remove(tmpSums)
-		return "", resolveError("server-checksum-missing", "cannot read SHA256SUMS. "+hint)
-	}
-	expected := ParseSums(string(raw))[asset]
-	if expected == "" {
-		_ = os.Remove(tmpBin)
-		_ = os.Remove(tmpSums)
-		return "", resolveError("server-checksum-missing", fmt.Sprintf("SHA256SUMS of v%s does not list %s. %s", version, asset, hint))
 	}
 	got, err := SHA256Of(tmpBin)
 	if err != nil || got != expected {
 		_ = os.Remove(tmpBin)
-		_ = os.Remove(tmpSums)
 		return "", resolveError("server-checksum-mismatch", fmt.Sprintf(
 			"%s expected %s and got %s; it is NOT executed (download it again from the official release)", asset, expected, got))
 	}
 	if err := os.Chmod(tmpBin, 0o755); err != nil {
 		return "", resolveError("server-download-failed", fmt.Sprintf("cannot chmod %s: %v", tmpBin, err))
-	}
-	if err := os.Rename(tmpSums, sumsFile); err != nil {
-		return "", resolveError("server-download-failed", fmt.Sprintf("cannot install %s: %v", sumsFile, err))
 	}
 	if err := os.Rename(tmpBin, binary); err != nil {
 		return "", resolveError("server-download-failed", fmt.Sprintf("cannot install %s: %v", binary, err))
